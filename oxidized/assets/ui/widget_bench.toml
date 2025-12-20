@@ -1,0 +1,283 @@
+# Widget Bench - Component showcase for styling and testing
+# Large-scale view of UI components for detailed inspection
+
+# =============================================================================
+# Header
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Widget Bench"
+x = 40
+y = 30
+
+# =============================================================================
+# Button Styles Section
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Button Styles"
+x = 40
+y = 80
+
+# Primary button - large
+[[widgets]]
+type = "Button"
+label = "Primary"
+style = "buttons/bench_primary"
+x = 40
+y = 120
+width = 140
+height = 48
+
+# Secondary button - large
+[[widgets]]
+type = "Button"
+label = "Secondary"
+style = "buttons/bench_secondary"
+x = 200
+y = 120
+width = 140
+height = 48
+
+# Pill button - large
+[[widgets]]
+type = "Button"
+label = "Pill Button"
+style = "buttons/bench_pill"
+x = 360
+y = 120
+width = 160
+height = 48
+
+# =============================================================================
+# Shape Showcase - Extra Large
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Shapes (64px)"
+x = 40
+y = 200
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_star"
+x = 40
+y = 240
+width = 64
+height = 64
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_hexagon"
+x = 120
+y = 240
+width = 64
+height = 64
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_triangle"
+x = 200
+y = 240
+width = 64
+height = 64
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_diamond"
+x = 280
+y = 240
+width = 64
+height = 64
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_octagon"
+x = 360
+y = 240
+width = 64
+height = 64
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_circle"
+x = 440
+y = 240
+width = 64
+height = 64
+
+# =============================================================================
+# Color Swatches - Large Grid
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Color Palette (40px swatches)"
+x = 40
+y = 340
+
+# Row 1
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_red"
+x = 40
+y = 380
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_orange"
+x = 90
+y = 380
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_yellow"
+x = 140
+y = 380
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_green"
+x = 190
+y = 380
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_cyan"
+x = 240
+y = 380
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_blue"
+x = 290
+y = 380
+width = 40
+height = 40
+
+# Row 2
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_purple"
+x = 40
+y = 430
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_pink"
+x = 90
+y = 430
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_white"
+x = 140
+y = 430
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_gray"
+x = 190
+y = 430
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_dark"
+x = 240
+y = 430
+width = 40
+height = 40
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_black"
+x = 290
+y = 430
+width = 40
+height = 40
+
+# =============================================================================
+# Toggle/Pill Controls
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Toggle Controls"
+x = 40
+y = 500
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_toggle_off"
+x = 40
+y = 540
+width = 64
+height = 32
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_toggle_on"
+x = 120
+y = 540
+width = 64
+height = 32
+
+# Large circle buttons
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_circle_accent"
+x = 200
+y = 530
+width = 48
+height = 48
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/bench_circle_muted"
+x = 260
+y = 530
+width = 48
+height = 48

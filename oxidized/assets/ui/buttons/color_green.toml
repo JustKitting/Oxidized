@@ -1,0 +1,18 @@
+# Green Color Swatch
+[style]
+name = "color_green"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 3.0
+color = { r = 0.180, g = 0.800, b = 0.443, a = 1.0 }
+
+[size]
+width = 24.0
+height = 24.0
+
+[states.hover]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.3, g = 0.9, b = 0.55, a = 1.0 } }]
+
+[states.pressed]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.1, g = 0.7, b = 0.35, a = 1.0 } }]

@@ -1,0 +1,18 @@
+# Gray Color Swatch
+[style]
+name = "color_gray"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 3.0
+color = { r = 0.584, g = 0.647, b = 0.651, a = 1.0 }
+
+[size]
+width = 24.0
+height = 24.0
+
+[states.hover]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.68, g = 0.75, b = 0.76, a = 1.0 } }]
+
+[states.pressed]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.48, g = 0.55, b = 0.56, a = 1.0 } }]

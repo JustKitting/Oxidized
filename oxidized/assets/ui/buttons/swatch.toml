@@ -1,0 +1,29 @@
+# Color Swatch Button Style
+# Square button for color selection with subtle border
+
+[style]
+name = "swatch"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 3.0
+color = { r = 0.2, g = 0.2, b = 0.2, a = 1.0 }  # Border/frame color
+
+[size]
+width = 24.0
+height = 24.0
+
+[states.hover]
+layers = [
+  { shape = "rounded_rect", radius = 3.0, color = { r = 0.6, g = 0.6, b = 0.6, a = 1.0 } }
+]
+
+[states.pressed]
+layers = [
+  { shape = "rounded_rect", radius = 3.0, color = { r = 0.8, g = 0.8, b = 0.8, a = 1.0 } }
+]
+
+[states.selected]
+layers = [
+  { shape = "rounded_rect", radius = 3.0, color = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 } }
+]

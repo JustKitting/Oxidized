@@ -1,0 +1,35 @@
+# Bench Secondary Button - Subtle muted style
+
+[style]
+name = "bench_secondary"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 8.0
+color = { r = 0.22, g = 0.24, b = 0.28, a = 1.0 }
+
+[[layers]]
+shape = "rounded_rect"
+radius = 8.0
+color = { r = 0.28, g = 0.30, b = 0.35, a = 0.6 }
+inset = 1.0
+height_factor = 0.5
+
+[size]
+width = 140.0
+height = 48.0
+
+[text]
+color = { r = 0.85, g = 0.87, b = 0.90, a = 1.0 }
+font_size = 16.0
+
+[states.hover]
+layers = [
+  { shape = "rounded_rect", radius = 8.0, color = { r = 0.28, g = 0.30, b = 0.35, a = 1.0 } },
+  { shape = "rounded_rect", radius = 8.0, color = { r = 0.35, g = 0.38, b = 0.42, a = 0.6 }, inset = 1.0, height_factor = 0.5 }
+]
+
+[states.pressed]
+layers = [
+  { shape = "rounded_rect", radius = 8.0, color = { r = 0.18, g = 0.20, b = 0.24, a = 1.0 } }
+]

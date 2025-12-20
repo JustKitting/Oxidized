@@ -1,0 +1,13 @@
+# Modal Backdrop Style
+# Semi-transparent overlay that covers the entire screen
+
+[style]
+name = "backdrop"
+
+[[layers]]
+shape = "rect"
+color = { r = 0.0, g = 0.0, b = 0.0, a = 0.5 }
+
+[padding]
+horizontal = 0.0
+vertical = 0.0

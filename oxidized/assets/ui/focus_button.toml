@@ -1,0 +1,84 @@
+# Focus View - Single Button at Large Scale
+# For detailed styling and inspection
+
+# =============================================================================
+# Header
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Button Focus View"
+x = 40
+y = 30
+
+# =============================================================================
+# Giant Primary Button - Center of screen
+# =============================================================================
+
+[[widgets]]
+type = "Button"
+label = "Primary Action"
+style = "buttons/focus_primary"
+position = { x_percent = 50, y_percent = 40, anchor = "center" }
+width = 320
+height = 80
+
+# =============================================================================
+# States Preview Row - Below main button
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Button States"
+position = { x_percent = 50, y_percent = 60, anchor = "center" }
+
+# Normal state
+[[widgets]]
+type = "Label"
+label = "Normal"
+position = { x_percent = 25, y_percent = 68, anchor = "center" }
+
+[[widgets]]
+type = "Button"
+label = "Button"
+style = "buttons/focus_primary"
+position = { x_percent = 25, y_percent = 75, anchor = "center" }
+width = 180
+height = 56
+
+# Hover state (simulated with different style)
+[[widgets]]
+type = "Label"
+label = "Hover"
+position = { x_percent = 50, y_percent = 68, anchor = "center" }
+
+[[widgets]]
+type = "Button"
+label = "Button"
+style = "buttons/focus_primary_hover"
+position = { x_percent = 50, y_percent = 75, anchor = "center" }
+width = 180
+height = 56
+
+# Pressed state
+[[widgets]]
+type = "Label"
+label = "Pressed"
+position = { x_percent = 75, y_percent = 68, anchor = "center" }
+
+[[widgets]]
+type = "Button"
+label = "Button"
+style = "buttons/focus_primary_pressed"
+position = { x_percent = 75, y_percent = 75, anchor = "center" }
+width = 180
+height = 56
+
+# =============================================================================
+# Navigation hint
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Set OXIDIZED_UI=focus_secondary, focus_shape, focus_toggle for other views"
+position = { x_percent = 50, y_percent = 95, anchor = "center" }

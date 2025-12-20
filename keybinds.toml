@@ -1,0 +1,58 @@
+# Oxidized Keybinds Configuration
+# Edit this file to customize keyboard shortcuts.
+# This file at the project root takes priority over ~/.config/oxidized/keybinds.toml
+#
+# Format: action = "Modifier+Key"
+# Modifiers: Ctrl, Alt, Shift, Super
+# Keys: A-Z, 0-9, F1-F12, Space, Enter, Tab, Escape, Delete, etc.
+
+[shortcuts]
+# File operations
+new_project = "Ctrl+N"
+open_project = "Ctrl+O"
+open_image = "Ctrl+Shift+O"
+save = "Ctrl+S"
+save_as = "Ctrl+Shift+S"
+export = "Ctrl+E"
+export_as = "Ctrl+Shift+E"
+quit = "Ctrl+Q"
+
+# Edit operations
+undo = "Ctrl+Z"
+redo = "Ctrl+Shift+Z"
+cut = "Ctrl+X"
+copy = "Ctrl+C"
+paste = "Ctrl+V"
+select_all = "Ctrl+A"
+deselect = "Ctrl+D"
+
+# View operations
+zoom_in = "Ctrl+Equal"
+zoom_out = "Ctrl+Minus"
+zoom_fit = "Ctrl+0"
+zoom_actual = "Ctrl+1"
+toggle_grid = "Ctrl+Quote"
+reset_view = "Home"
+
+# Tools
+brush = "B"
+eraser = "E"
+fill = "G"
+eyedropper = "I"
+selection_rect = "M"
+selection_free = "L"
+
+# Brush adjustments
+brush_size_up = "BracketRight"
+brush_size_down = "BracketLeft"
+brush_opacity_up = "Shift+BracketRight"
+brush_opacity_down = "Shift+BracketLeft"
+
+# Layer operations
+toggle_layer_visibility = "V"
+add_layer = "Ctrl+Shift+N"
+delete_layer = "Delete"
+merge_down = "Ctrl+M"
+
+# AI operations
+generate_image = "Ctrl+G"

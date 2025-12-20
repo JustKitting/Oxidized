@@ -1,0 +1,152 @@
+# Oxidized Toolbar Configuration
+#
+# Actions use incremental/relative operations, not fixed presets.
+# Absolute values come from sliders and text fields, not buttons.
+
+# =============================================================================
+# Canvas View Controls
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "View:"
+
+[[widgets.children]]
+type = "Button"
+label = "+"
+action = { type = "ScaleBy", value = 1.25 }
+
+[[widgets.children]]
+type = "Button"
+label = "-"
+action = { type = "ScaleBy", value = 0.8 }
+
+[[widgets.children]]
+type = "Button"
+label = "1:1"
+action = { type = "SetSize", width = 1.0, height = 1.0 }
+
+# =============================================================================
+# Rotation Controls
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "Rotate:"
+
+[[widgets.children]]
+type = "Button"
+label = "CCW"
+action = { type = "RotateBy", value = -15.0 }
+
+[[widgets.children]]
+type = "Button"
+label = "CW"
+action = { type = "RotateBy", value = 15.0 }
+
+[[widgets.children]]
+type = "Button"
+label = "Reset"
+action = { type = "ResetRotation" }
+
+[[widgets.children]]
+type = "Button"
+label = "Flip"
+action = { type = "Flip180" }
+
+# =============================================================================
+# Brush Adjustments (relative)
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "Size:"
+
+[[widgets.children]]
+type = "Button"
+label = "-"
+action = { type = "ScaleBy", value = 0.8 }
+
+[[widgets.children]]
+type = "Button"
+label = "+"
+action = { type = "ScaleBy", value = 1.25 }
+
+# =============================================================================
+# Opacity Adjustments (relative)
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "Opacity:"
+
+[[widgets.children]]
+type = "Button"
+label = "-"
+action = { type = "AdjustOpacity", value = -0.1 }
+
+[[widgets.children]]
+type = "Button"
+label = "+"
+action = { type = "AdjustOpacity", value = 0.1 }
+
+# =============================================================================
+# Hardness Adjustments (relative)
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "Hardness:"
+
+[[widgets.children]]
+type = "Button"
+label = "-"
+action = { type = "AdjustHardness", value = -0.1 }
+
+[[widgets.children]]
+type = "Button"
+label = "+"
+action = { type = "AdjustHardness", value = 0.1 }
+
+# =============================================================================
+# Brush Shape
+# =============================================================================
+
+[[widgets]]
+type = "Container"
+direction = "row"
+padding = 4.0
+
+[[widgets.children]]
+type = "Label"
+label = "Shape:"
+
+[[widgets.children]]
+type = "Button"
+label = "Cycle"
+action = { type = "CycleShape" }

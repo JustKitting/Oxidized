@@ -1,0 +1,3 @@
+[workspace]
+members = ["oxidized-core", "oxidized", "oxidized-ai", "oxidized-io", "oxidized-settings", "oxidized-macros"]
+resolver = "2"

@@ -1,0 +1,18 @@
+# Purple Color Swatch
+[style]
+name = "color_purple"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 3.0
+color = { r = 0.608, g = 0.349, b = 0.714, a = 1.0 }
+
+[size]
+width = 24.0
+height = 24.0
+
+[states.hover]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.72, g = 0.45, b = 0.82, a = 1.0 } }]
+
+[states.pressed]
+layers = [{ shape = "rounded_rect", radius = 3.0, color = { r = 0.5, g = 0.25, b = 0.6, a = 1.0 } }]

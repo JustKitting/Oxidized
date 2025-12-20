@@ -1,0 +1,24 @@
+# Oxidized Settings
+# Edit this file to customize application behavior.
+# This file at the project root takes priority over ~/.config/oxidized/settings.toml
+
+[ai]
+# GPU backend: "auto", "cuda", or "cpu"
+gpu_backend = "auto"
+# Default AI generation parameters
+default_steps = 4
+default_width = 512
+default_height = 512
+
+[ui]
+# Theme: "dark" or "light"
+theme = "dark"
+# Grid settings
+show_grid_by_default = false
+grid_size = 32.0
+grid_color = [128, 128, 128, 64]
+# Auto-save interval in seconds (0 to disable)
+auto_save_interval_secs = 300
+max_auto_saves = 5
+max_recent_files = 10
+show_layer_thumbnails = true

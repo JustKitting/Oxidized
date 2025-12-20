@@ -1,0 +1,17 @@
+[style]
+name = "bench_cyan"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 6.0
+color = { r = 0.10, g = 0.74, b = 0.61, a = 1.0 }
+
+[size]
+width = 40.0
+height = 40.0
+
+[states.hover]
+layers = [{ shape = "rounded_rect", radius = 6.0, color = { r = 0.10, g = 0.74, b = 0.61, a = 0.85 } }]
+
+[states.pressed]
+layers = [{ shape = "rounded_rect", radius = 6.0, color = { r = 0.10, g = 0.74, b = 0.61, a = 0.7 } }]

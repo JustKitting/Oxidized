@@ -1,0 +1,23 @@
+# Hexagon Button Style
+# Six-sided polygon button
+
+[style]
+name = "hexagon"
+
+[[layers]]
+shape = "hexagon"
+color = { r = 0.3, g = 0.6, b = 0.4, a = 1.0 }
+
+[size]
+width = 32.0
+height = 32.0
+
+[states.hover]
+layers = [
+  { shape = "hexagon", color = { r = 0.4, g = 0.7, b = 0.5, a = 1.0 } }
+]
+
+[states.pressed]
+layers = [
+  { shape = "hexagon", color = { r = 0.2, g = 0.5, b = 0.3, a = 1.0 } }
+]

@@ -1,0 +1,22 @@
+# Toggle Off State - Pill shape, muted
+
+[style]
+name = "bench_toggle_off"
+
+[[layers]]
+shape = "pill"
+color = { r = 0.25, g = 0.27, b = 0.30, a = 1.0 }
+
+[size]
+width = 64.0
+height = 32.0
+
+[states.hover]
+layers = [
+  { shape = "pill", color = { r = 0.32, g = 0.34, b = 0.38, a = 1.0 } }
+]
+
+[states.pressed]
+layers = [
+  { shape = "pill", color = { r = 0.20, g = 0.22, b = 0.25, a = 1.0 } }
+]

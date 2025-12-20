@@ -1,0 +1,31 @@
+# Sidebar Panel Style
+# A vertical panel typically docked to left/right of canvas
+
+[style]
+name = "sidebar"
+
+[[layers]]
+shape = "rect"
+color = { r = 0.12, g = 0.12, b = 0.12, a = 1.0 }
+
+# Right edge border
+[[layers]]
+shape = "rect"
+color = { r = 0.25, g = 0.25, b = 0.25, a = 1.0 }
+width = 1.0
+anchor = "right"
+
+[padding]
+horizontal = 8.0
+vertical = 8.0
+
+[layout]
+direction = "column"
+gap = 12.0
+
+# Section header style
+[section.header]
+font_size = 12.0
+color = { r = 0.6, g = 0.6, b = 0.6, a = 1.0 }
+text_transform = "uppercase"
+margin_bottom = 4.0

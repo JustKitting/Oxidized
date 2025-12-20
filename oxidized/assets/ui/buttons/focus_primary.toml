@@ -1,0 +1,51 @@
+# Focus Primary Button - Extra large for detailed inspection
+# Professional design with subtle depth and polish
+
+[style]
+name = "focus_primary"
+
+# Shadow/depth layer (bottom)
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.08, g = 0.20, b = 0.45, a = 1.0 }
+
+# Main button body
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.22, g = 0.48, b = 0.85, a = 1.0 }
+inset = 0.0
+
+# Top highlight (gradient simulation)
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.45, g = 0.68, b = 1.0, a = 0.25 }
+inset = 2.0
+height_factor = 0.45
+
+[size]
+width = 320.0
+height = 80.0
+
+[padding]
+horizontal = 32.0
+vertical = 20.0
+
+[text]
+color = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 }
+font_size = 22.0
+
+[states.hover]
+layers = [
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.10, g = 0.25, b = 0.52, a = 1.0 } },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.28, g = 0.55, b = 0.92, a = 1.0 }, inset = 0.0 },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.55, g = 0.78, b = 1.0, a = 0.35 }, inset = 2.0, height_factor = 0.45 }
+]
+
+[states.pressed]
+layers = [
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.06, g = 0.15, b = 0.35, a = 1.0 } },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.18, g = 0.40, b = 0.72, a = 1.0 }, inset = 0.0 }
+]

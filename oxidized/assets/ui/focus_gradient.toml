@@ -1,0 +1,141 @@
+# Focus View - Gradient Testing
+# Showcases gradient primitives: linear, radial, hue ring, SV picker
+
+# Title
+[[widgets]]
+type = "Label"
+label = "Gradient Focus View"
+x = 20
+y = 20
+
+# Horizontal gradient (black to white)
+[[widgets]]
+type = "Label"
+label = "Horizontal Gradient"
+x = 50
+y = 70
+
+[[widgets]]
+type = "Gradient"
+gradient_type = "horizontal"
+width = 200
+height = 40
+x = 50
+y = 100
+start_color = { r = 0.0, g = 0.0, b = 0.0, a = 1.0 }
+end_color = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 }
+
+# Vertical gradient (red to blue)
+[[widgets]]
+type = "Label"
+label = "Vertical Gradient"
+x = 300
+y = 70
+
+[[widgets]]
+type = "Gradient"
+gradient_type = "vertical"
+width = 200
+height = 100
+x = 300
+y = 100
+start_color = { r = 1.0, g = 0.0, b = 0.0, a = 1.0 }
+end_color = { r = 0.0, g = 0.0, b = 1.0, a = 1.0 }
+
+# Radial gradient (yellow to purple)
+[[widgets]]
+type = "Label"
+label = "Radial Gradient"
+x = 550
+y = 70
+
+[[widgets]]
+type = "Gradient"
+gradient_type = "radial"
+width = 150
+height = 150
+x = 550
+y = 100
+start_color = { r = 1.0, g = 1.0, b = 0.0, a = 1.0 }
+end_color = { r = 0.5, g = 0.0, b = 0.5, a = 1.0 }
+
+# Hue Ring
+[[widgets]]
+type = "Label"
+label = "Hue Ring"
+x = 100
+y = 280
+
+[[widgets]]
+type = "HueRing"
+inner_radius = 60
+outer_radius = 100
+x = 150
+y = 400
+
+# SV Picker (Red hue = 0)
+[[widgets]]
+type = "Label"
+label = "SV Picker (Red)"
+x = 350
+y = 280
+
+[[widgets]]
+type = "SVPicker"
+width = 150
+height = 150
+hue = 0.0
+x = 350
+y = 320
+
+# SV Picker (Green hue = 120)
+[[widgets]]
+type = "Label"
+label = "SV Picker (Green)"
+x = 550
+y = 280
+
+[[widgets]]
+type = "SVPicker"
+width = 150
+height = 150
+hue = 120.0
+x = 550
+y = 320
+
+# SV Picker (Blue hue = 240)
+[[widgets]]
+type = "Label"
+label = "SV Picker (Blue)"
+x = 750
+y = 280
+
+[[widgets]]
+type = "SVPicker"
+width = 150
+height = 150
+hue = 240.0
+x = 750
+y = 320
+
+# Color picker preview - combined hue ring with SV picker
+[[widgets]]
+type = "Label"
+label = "Color Picker Preview"
+x = 100
+y = 520
+
+[[widgets]]
+type = "HueRing"
+inner_radius = 80
+outer_radius = 100
+x = 200
+y = 680
+
+[[widgets]]
+type = "SVPicker"
+width = 120
+height = 120
+hue = 30.0
+x = 200
+y = 680

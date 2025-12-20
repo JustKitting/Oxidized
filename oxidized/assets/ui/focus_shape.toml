@@ -1,0 +1,87 @@
+# Focus View - Single Shape at Large Scale
+# For detailed styling of geometric shapes
+
+# =============================================================================
+# Header
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Shape Focus View - Star"
+x = 40
+y = 30
+
+# =============================================================================
+# Giant Star - Center of screen (200px!)
+# =============================================================================
+
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 50, y_percent = 38, anchor = "center" }
+width = 200
+height = 200
+
+# =============================================================================
+# Smaller variations row
+# =============================================================================
+
+[[widgets]]
+type = "Label"
+label = "Size Variations"
+position = { x_percent = 50, y_percent = 62, anchor = "center" }
+
+# 128px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 20, y_percent = 75, anchor = "center" }
+width = 128
+height = 128
+
+# 96px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 40, y_percent = 75, anchor = "center" }
+width = 96
+height = 96
+
+# 64px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 55, y_percent = 75, anchor = "center" }
+width = 64
+height = 64
+
+# 48px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 67, y_percent = 75, anchor = "center" }
+width = 48
+height = 48
+
+# 32px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 77, y_percent = 75, anchor = "center" }
+width = 32
+height = 32
+
+# 24px
+[[widgets]]
+type = "Button"
+label = ""
+style = "buttons/focus_star"
+position = { x_percent = 85, y_percent = 75, anchor = "center" }
+width = 24
+height = 24

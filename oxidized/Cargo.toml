@@ -1,0 +1,41 @@
+[package]
+name = "oxidized"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+oxidized-core = { path = "../oxidized-core", features = ["reflect"] }
+oxidized-io = { path = "../oxidized-io" }
+oxidized-settings = { path = "../oxidized-settings" }
+oxidized-macros = { path = "../oxidized-macros" }
+bevy = "0.17"
+burn = { version = "0.19", features = ["std", "wgpu", "fusion", "candle"] }
+burn-import = "0.19"
+image = "0.25"
+winit = "0.31.0-beta.2"
+bytemuck = "1.24"
+lens = "0.1"
+imbl = "3.0"
+itertools = "0.13"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+rfd = "0.14"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5.0"
+safetensors = "0.7"
+tokenizers = "0.21"
+half = "2.4"
+
+# Candle for proven SD implementation
+candle-core = "0.9"
+candle-nn = "0.9"
+candle-transformers = "0.9"
+
+[features]
+default = []
+# Enable CUDA for both Burn and Candle (requires CUDA toolkit)
+cuda = ["burn/cuda", "burn/autodiff", "candle-core/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
+# Enable LibTorch backend (requires libtorch)
+libtorch = ["burn/tch", "burn/autodiff"]

@@ -1,0 +1,23 @@
+# Round Button Style
+# Circular button for special actions
+
+[style]
+name = "round"
+
+[[layers]]
+shape = "circle"
+color = { r = 0.3, g = 0.5, b = 0.8, a = 1.0 }
+
+[size]
+width = 40.0
+height = 40.0
+
+[states.hover]
+layers = [
+  { shape = "circle", color = { r = 0.4, g = 0.6, b = 0.9, a = 1.0 } }
+]
+
+[states.pressed]
+layers = [
+  { shape = "circle", color = { r = 0.2, g = 0.4, b = 0.7, a = 1.0 } }
+]

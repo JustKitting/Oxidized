@@ -1,0 +1,22 @@
+# Circle Muted - Subtle gray circle
+
+[style]
+name = "bench_circle_muted"
+
+[[layers]]
+shape = "circle"
+color = { r = 0.35, g = 0.38, b = 0.42, a = 1.0 }
+
+[size]
+width = 48.0
+height = 48.0
+
+[states.hover]
+layers = [
+  { shape = "circle", color = { r = 0.42, g = 0.45, b = 0.50, a = 1.0 } }
+]
+
+[states.pressed]
+layers = [
+  { shape = "circle", color = { r = 0.28, g = 0.30, b = 0.34, a = 1.0 } }
+]

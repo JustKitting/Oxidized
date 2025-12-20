@@ -1,0 +1,13 @@
+[shortcuts]
+save = "ControlLeft+S"
+load = "ControlLeft+L"
+export = "ControlLeft+E"
+brush_size_up = "Equal"
+brush_size_down = "Minus"
+brush_opacity_up = "BracketRight"
+brush_opacity_down = "BracketLeft"
+brush_hardness_up = "Period"
+brush_hardness_down = "Comma"
+toggle_layer_visibility = "V"
+add_layer = "N"
+delete_layer = "Delete"

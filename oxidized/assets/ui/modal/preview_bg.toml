@@ -1,0 +1,21 @@
+# Preview Area Background
+# Darker inset area for widget preview
+
+[style]
+name = "preview_bg"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 4.0
+color = { r = 0.08, g = 0.08, b = 0.1, a = 1.0 }
+
+# Subtle inner shadow effect
+[[layers]]
+shape = "rounded_rect"
+radius = 4.0
+color = { r = 0.05, g = 0.05, b = 0.07, a = 1.0 }
+inset = 2.0
+
+[padding]
+horizontal = 8.0
+vertical = 8.0

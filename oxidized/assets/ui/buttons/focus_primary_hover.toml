@@ -1,0 +1,42 @@
+# Focus Primary Hover State - Static preview of hover appearance
+
+[style]
+name = "focus_primary_hover"
+
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.10, g = 0.25, b = 0.52, a = 1.0 }
+
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.28, g = 0.55, b = 0.92, a = 1.0 }
+
+[[layers]]
+shape = "rounded_rect"
+radius = 12.0
+color = { r = 0.55, g = 0.78, b = 1.0, a = 0.35 }
+inset = 2.0
+height_factor = 0.45
+
+[size]
+width = 180.0
+height = 56.0
+
+[text]
+color = { r = 1.0, g = 1.0, b = 1.0, a = 1.0 }
+font_size = 18.0
+
+[states.hover]
+layers = [
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.10, g = 0.25, b = 0.52, a = 1.0 } },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.28, g = 0.55, b = 0.92, a = 1.0 } },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.55, g = 0.78, b = 1.0, a = 0.35 }, inset = 2.0, height_factor = 0.45 }
+]
+
+[states.pressed]
+layers = [
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.10, g = 0.25, b = 0.52, a = 1.0 } },
+  { shape = "rounded_rect", radius = 12.0, color = { r = 0.28, g = 0.55, b = 0.92, a = 1.0 } }
+]

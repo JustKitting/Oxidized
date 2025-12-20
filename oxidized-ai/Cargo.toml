@@ -1,0 +1,35 @@
+[package]
+name = "oxidized-ai"
+version = "0.1.0"
+edition = "2021"
+description = "AI/ML functionality for Oxidized image editor (Stable Diffusion, etc.)"
+
+[dependencies]
+oxidized-core = { path = "../oxidized-core" }
+
+# Burn ML framework
+burn = { version = "0.19", features = ["std", "wgpu", "fusion"] }
+burn-import = "0.19"
+
+# Candle for Stable Diffusion implementation
+candle-core = "0.9"
+candle-nn = "0.9"
+candle-transformers = "0.9"
+
+# Tensor/model utilities
+safetensors = "0.7"
+tokenizers = "0.21"
+half = "2.4"
+
+# Common utilities
+thiserror = "1.0"
+image = "0.25"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[features]
+default = []
+# Enable CUDA acceleration
+cuda = ["burn/cuda", "burn/autodiff", "candle-core/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
+# Enable LibTorch backend
+libtorch = ["burn/tch", "burn/autodiff"]
