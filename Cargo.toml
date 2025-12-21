@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-bevy = { version = "0.17", features = ["experimental_bevy_ui_widgets"] }
+bevy = { version = "0.17", features = ["experimental_bevy_ui_widgets", "x11", "wayland"] }
 image = "0.25"
 bytemuck = "1.24"
 imbl = "0.1"
