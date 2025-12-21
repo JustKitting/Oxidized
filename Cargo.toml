@@ -1,3 +1,17 @@
-[workspace]
-members = ["oxidized-core", "oxidized", "oxidized-ai", "oxidized-io", "oxidized-settings", "oxidized-macros"]
-resolver = "2"
+[package]
+name = "oxidized"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+bevy = { version = "0.17", features = ["experimental_bevy_ui_widgets"] }
+image = "0.25"
+bytemuck = "1.24"
+imbl = "0.1"
+thiserror = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+rfd = "0.14"
+chrono = { version = "0.4", features = ["serde"] }
+dirs = "5.0"
