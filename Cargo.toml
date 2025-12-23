@@ -15,3 +15,17 @@ toml = "0.8"
 rfd = "0.14"
 chrono = { version = "0.4", features = ["serde"] }
 dirs = "5.0"
+
+# Release profile with full optimizations
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+# Dev profile with some optimizations for testing (still has debug info)
+[profile.dev]
+opt-level = 1
+
+# Fast compile for dependencies in dev builds
+[profile.dev.package."*"]
+opt-level = 2

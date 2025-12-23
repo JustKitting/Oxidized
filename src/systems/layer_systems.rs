@@ -16,21 +16,24 @@ pub fn handle_add_layer_button(
     mut commands: Commands,
     layer_query: Query<&ImageLayerECS>,
     mut layer_stack: ResMut<LayerStack>,
+    mut selected_layer: ResMut<ui_components::SelectedLayer>,
+    canvas_size: Res<CanvasSize>,
 ) {
     for interaction in interaction_query.iter() {
-        if let Interaction::Pressed = *interaction {
+        if *interaction == Interaction::Pressed {
             let layer_count = layer_query.iter().count();
             let new_layer = commands.spawn((
                 ImageLayerECS {
                     name: format!("Layer {}", layer_count + 1),
                     ..default()
                 },
-                ImageBuffer::new(1920, 1080),
+                ImageBuffer::new_transparent(canvas_size.width, canvas_size.height),
                 Transform::default(),
                 GlobalTransform::default(),
             )).id();
 
-            layer_stack.layers.push_back(new_layer);
+            layer_stack.layers.push_front(new_layer);
+            selected_layer.entity = Some(new_layer);
             println!("Added new layer: {}", layer_count + 1);
         }
     }
@@ -223,7 +226,7 @@ pub fn handle_layer_blend_mode_dropdown(
 /// System to handle merge button clicks
 #[allow(clippy::type_complexity)]
 pub fn handle_merge_button(
-    mut interaction_query: Query<
+    interaction_query: Query<
         &Interaction,
         (Changed<Interaction>, With<MergeButton>, With<Button>),
     >,
@@ -234,18 +237,20 @@ pub fn handle_merge_button(
     buffer_query: Query<&ImageBuffer>,
 ) {
     let Some(mut layer_stack) = layer_stack else { return; };
-    for interaction in interaction_query.iter_mut() {
-        if let Interaction::Pressed = *interaction {
+    for interaction in interaction_query.iter() {
+        if *interaction == Interaction::Pressed {
             if let Some(selected_entity) = selected_layer.entity {
                 if let Some(index) = layer_stack.layers.iter().position(|&entity| entity == selected_entity) {
-                    if index > 0 {
-                        let below_entity = layer_stack.layers[index - 1];
+                    // Layer below is at index + 1 (since top layer is at index 0)
+                    if index < layer_stack.layers.len() - 1 {
+                        let below_entity = layer_stack.layers[index + 1];
 
                         if let (Ok(selected_layer_data), Ok(selected_buffer)) =
                             (layer_query.get(selected_entity), buffer_query.get(selected_entity)) {
                             if let (Ok(_below_layer_data), Ok(below_buffer)) =
                                 (layer_query.get(below_entity), buffer_query.get(below_entity)) {
 
+                                // Merge selected layer (top) onto below layer (bottom)
                                 let merged_buffer = blend_buffers(
                                     below_buffer,
                                     selected_buffer,
@@ -279,7 +284,7 @@ pub fn handle_merge_button(
 /// System to handle duplicate button clicks
 #[allow(clippy::type_complexity)]
 pub fn handle_duplicate_button(
-    mut interaction_query: Query<
+    interaction_query: Query<
         &Interaction,
         (Changed<Interaction>, With<DuplicateButton>, With<Button>),
     >,
@@ -290,8 +295,8 @@ pub fn handle_duplicate_button(
     buffer_query: Query<&ImageBuffer>,
 ) {
     let Some(mut layer_stack) = layer_stack else { return; };
-    for interaction in interaction_query.iter_mut() {
-        if let Interaction::Pressed = *interaction {
+    for interaction in interaction_query.iter() {
+        if *interaction == Interaction::Pressed {
             if let Some(selected_entity) = selected_layer.entity {
                 if let (Ok(layer), Ok(buffer)) = (layer_query.get(selected_entity), buffer_query.get(selected_entity)) {
                     let new_layer = ImageLayerECS {
@@ -329,10 +334,12 @@ pub fn handle_duplicate_button(
 /// System to update layer list UI
 pub fn update_layer_list(
     mut commands: Commands,
-    layer_query: Query<(Entity, &ImageLayerECS, &ImageBuffer)>,
+    layer_query: Query<(&ImageLayerECS, &ImageBuffer)>,
     container_query: Query<Entity, With<LayerListContainer>>,
     layer_ui_query: Query<(Entity, &LayerUIItem)>,
     mut images: ResMut<Assets<Image>>,
+    selected_layer: Res<ui_components::SelectedLayer>,
+    layer_stack: Res<LayerStack>,
 ) {
     if let Ok(container_entity) = container_query.single() {
         // Remove existing layer UI items
@@ -340,20 +347,32 @@ pub fn update_layer_list(
             commands.entity(entity).despawn();
         }
 
-        // Create new layer UI items
-        for (layer_entity, layer, buffer) in layer_query.iter() {
+        // Create new layer UI items in layer stack order (top layers first)
+        for layer_entity in layer_stack.layers.iter() {
+            let Ok((layer, buffer)) = layer_query.get(*layer_entity) else { continue };
+            // Determine if this layer is selected
+            let is_selected = selected_layer.entity == Some(*layer_entity);
+            let bg_color = if is_selected {
+                Color::srgb(0.35, 0.45, 0.55)  // Highlighted blue-gray for selected
+            } else {
+                Color::srgb(0.25, 0.25, 0.25)  // Default dark gray
+            };
+
             commands.entity(container_entity).with_children(|parent| {
-                parent.spawn(Node {
-                    width: Val::Percent(100.0),
-                    height: Val::Px(40.0),
-                    margin: UiRect::bottom(Val::Px(5.0)),
-                    flex_direction: FlexDirection::Row,
-                    align_items: AlignItems::Center,
-                    padding: UiRect::horizontal(Val::Px(10.0)),
-                    ..default()
-                })
-                .insert(BackgroundColor(Color::srgb(0.25, 0.25, 0.25)))
-                .insert(LayerUIItem { layer_entity })
+                parent.spawn((
+                    Button,  // Make it clickable
+                    Node {
+                        width: Val::Percent(100.0),
+                        height: Val::Px(40.0),
+                        margin: UiRect::bottom(Val::Px(5.0)),
+                        flex_direction: FlexDirection::Row,
+                        align_items: AlignItems::Center,
+                        padding: UiRect::horizontal(Val::Px(10.0)),
+                        ..default()
+                    },
+                    BackgroundColor(bg_color),
+                    LayerUIItem { layer_entity: *layer_entity },
+                ))
                 .with_children(|parent| {
                     // Thumbnail
                     let thumbnail_size = 32;
@@ -369,7 +388,7 @@ pub fn update_layer_list(
                             ..default()
                         },
                         LayerThumbnail {
-                            layer_entity,
+                            layer_entity: *layer_entity,
                             texture_handle,
                         }
                     ));
@@ -386,7 +405,7 @@ pub fn update_layer_list(
                             ..default()
                         },
                         BackgroundColor(if layer.visible { Color::srgb(0.5, 0.5, 0.5) } else { Color::srgb(0.2, 0.2, 0.2) }),
-                        LayerVisibilityButton { layer_entity }
+                        LayerVisibilityButton { layer_entity: *layer_entity }
                     )).with_children(|parent| {
                         parent.spawn((
                             Text::new(if layer.visible { "V" } else { "-" }),
@@ -414,7 +433,7 @@ pub fn update_layer_list(
                         // Move up button
                         parent.spawn((
                             Button,
-                            MoveLayerUpButton { layer_entity },
+                            MoveLayerUpButton { layer_entity: *layer_entity },
                             Node {
                                 width: Val::Px(20.0),
                                 height: Val::Px(20.0),
@@ -461,7 +480,7 @@ pub fn update_layer_list(
                         // Move down button
                         parent.spawn((
                             Button,
-                            MoveLayerDownButton { layer_entity },
+                            MoveLayerDownButton { layer_entity: *layer_entity },
                             Node {
                                 width: Val::Px(20.0),
                                 height: Val::Px(20.0),
@@ -508,7 +527,7 @@ pub fn update_layer_list(
                         // Delete button
                         parent.spawn((
                             Button,
-                            DeleteLayerButton { layer_entity },
+                            DeleteLayerButton { layer_entity: *layer_entity },
                             Node {
                                 width: Val::Px(20.0),
                                 height: Val::Px(20.0),
@@ -554,17 +573,41 @@ pub fn update_layer_list(
     }
 }
 
-/// Helper function for layer blending - blends top layer onto base with given opacity
+/// Blend top layer onto base layer using Porter-Duff "over" operator
 pub fn blend_buffers(base: &ImageBuffer, top: &ImageBuffer, opacity: f32) -> ImageBuffer {
     let mut result = base.clone();
     let len = base.data.len().min(top.data.len());
     let mut data: Vec<u8> = result.data.iter().cloned().collect();
 
     for i in (0..len).step_by(4) {
-        for c in 0..4 {
-            let base_val = data[i + c] as f32;
-            let top_val = top.data[i + c] as f32;
-            data[i + c] = (base_val * (1.0 - opacity) + top_val * opacity) as u8;
+        // Source (top layer)
+        let src_r = top.data[i] as f32 / 255.0;
+        let src_g = top.data[i + 1] as f32 / 255.0;
+        let src_b = top.data[i + 2] as f32 / 255.0;
+        let src_a = (top.data[i + 3] as f32 / 255.0) * opacity;
+
+        // Skip fully transparent top pixels
+        if src_a < 0.001 {
+            continue;
+        }
+
+        // Destination (base layer)
+        let dst_r = data[i] as f32 / 255.0;
+        let dst_g = data[i + 1] as f32 / 255.0;
+        let dst_b = data[i + 2] as f32 / 255.0;
+        let dst_a = data[i + 3] as f32 / 255.0;
+
+        // Porter-Duff "over" operator
+        let out_a = src_a + dst_a * (1.0 - src_a);
+        if out_a > 0.001 {
+            let out_r = (src_r * src_a + dst_r * dst_a * (1.0 - src_a)) / out_a;
+            let out_g = (src_g * src_a + dst_g * dst_a * (1.0 - src_a)) / out_a;
+            let out_b = (src_b * src_a + dst_b * dst_a * (1.0 - src_a)) / out_a;
+
+            data[i] = (out_r * 255.0).clamp(0.0, 255.0) as u8;
+            data[i + 1] = (out_g * 255.0).clamp(0.0, 255.0) as u8;
+            data[i + 2] = (out_b * 255.0).clamp(0.0, 255.0) as u8;
+            data[i + 3] = (out_a * 255.0).clamp(0.0, 255.0) as u8;
         }
     }
     result.data = imbl::Vector::from(data);
@@ -607,4 +650,43 @@ fn generate_layer_thumbnail(buffer: &ImageBuffer, width: u32, height: u32) -> Im
         bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
         RenderAssetUsages::all(),
     )
+}
+
+/// System to handle hover effects for layer panel buttons (Merge, Duplicate, Add)
+#[allow(clippy::type_complexity)]
+pub fn handle_layer_panel_button_hover(
+    mut button_query: Query<
+        (&Interaction, &mut BackgroundColor),
+        (
+            Changed<Interaction>,
+            Or<(With<MergeButton>, With<DuplicateButton>, With<AddLayerButton>)>,
+            With<Button>,
+        ),
+    >,
+    mut layer_query: Query<
+        (&Interaction, &LayerUIItem, &mut BackgroundColor),
+        (Changed<Interaction>, With<Button>, Without<MergeButton>, Without<DuplicateButton>, Without<AddLayerButton>),
+    >,
+    selected_layer: Res<ui_components::SelectedLayer>,
+) {
+    // Handle simple buttons
+    for (interaction, mut bg) in button_query.iter_mut() {
+        *bg = match *interaction {
+            Interaction::Pressed => BackgroundColor(Color::srgb(0.15, 0.15, 0.15)),
+            Interaction::Hovered => BackgroundColor(Color::srgb(0.22, 0.22, 0.22)),
+            Interaction::None => BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+        };
+    }
+
+    // Handle layer items with selection awareness
+    for (interaction, layer_item, mut bg) in layer_query.iter_mut() {
+        let is_selected = selected_layer.entity == Some(layer_item.layer_entity);
+        *bg = match (*interaction, is_selected) {
+            (Interaction::Pressed, _) => BackgroundColor(Color::srgb(0.35, 0.45, 0.55)),
+            (Interaction::Hovered, true) => BackgroundColor(Color::srgb(0.40, 0.50, 0.60)),
+            (Interaction::Hovered, false) => BackgroundColor(Color::srgb(0.30, 0.30, 0.30)),
+            (Interaction::None, true) => BackgroundColor(Color::srgb(0.35, 0.45, 0.55)),
+            (Interaction::None, false) => BackgroundColor(Color::srgb(0.25, 0.25, 0.25)),
+        };
+    }
 }

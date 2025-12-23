@@ -74,14 +74,15 @@ pub struct LayerStack {
     pub layers: Vector<Entity>,
 }
 
-// Re-export Canvas from components for backwards compatibility
-pub use components::{Canvas, CanvasBackground, ImageState, SelectionState};
+// Re-export Canvas and CanvasSize from components for backwards compatibility
+pub use components::{Canvas, CanvasBackground, CanvasSize, ImageState, SelectionState};
 
 /// System for initializing the image editor
 pub fn setup_image_editor(
     mut commands: Commands,
     mut images: ResMut<Assets<Image>>,
     mut toast_queue: ResMut<ui_components::ToastQueue>,
+    canvas_size: Res<CanvasSize>,
 ) {
     // Show welcome toast
     toast_queue.info("Oxidized loaded successfully");
@@ -116,9 +117,9 @@ pub fn setup_image_editor(
         GlobalTransform::default(),
     ));
 
-    // Create initial white canvas texture (400x400 RGBA)
-    let canvas_width = 800u32;
-    let canvas_height = 800u32;
+    // Create initial white canvas texture using global CanvasSize
+    let canvas_width = canvas_size.width;
+    let canvas_height = canvas_size.height;
     let white_data = vec![255u8; (canvas_width * canvas_height * 4) as usize];
 
     let canvas_image = Image::new(
@@ -159,7 +160,10 @@ pub fn setup_image_editor(
 
     // Initialize layer stack with initial layer
     commands.insert_resource(LayerStack { layers: vec![initial_layer].into() });
-    
+
+    // Initialize selected layer to the first layer
+    commands.insert_resource(ui_components::SelectedLayer { entity: Some(initial_layer) });
+
     // Initialize image state
     commands.insert_resource(ImageState::default());
 
@@ -216,6 +220,7 @@ impl Plugin for OxidizedPlugin {
               .add_systems(Update, crate::systems::handle_menu_actions)
               .add_systems(Update, handle_file_selector_hotkey)
               .add_systems(Update, handle_file_selected)
+              .init_resource::<CanvasSize>()
               .add_systems(Startup, setup_image_editor)
               .add_systems(Update, crate::systems::handle_undo_button)
               .add_systems(Update, crate::systems::handle_redo_button)
@@ -238,8 +243,8 @@ impl Plugin for OxidizedPlugin {
               .add_systems(Update, crate::systems::handle_layer_blend_mode_dropdown)
                .add_systems(Update, crate::systems::handle_layer_visibility_toggle)
                .add_systems(Update, crate::systems::handle_merge_button)
+               .add_systems(Update, crate::systems::handle_layer_panel_button_hover)
              .add_systems(Update, crate::systems::handle_brush_size_slider)
-            .add_systems(Update, crate::systems::handle_brush_hardness_slider)
             .add_systems(Update, crate::systems::handle_brush_opacity_slider)
                 .add_systems(Update, crate::systems::handle_color_picker_button)
                 .add_systems(Update, crate::systems::handle_color_picker_tool)
@@ -260,7 +265,6 @@ impl Plugin for OxidizedPlugin {
             .add_systems(Update, crate::systems::handle_color_picker_apply)
             .add_systems(Update, crate::systems::handle_color_picker_cancel)
             .add_systems(Update, crate::systems::handle_keyboard_shortcuts)
-            .add_systems(Update, crate::systems::update_tool_feedback)
             .add_systems(Update, crate::systems::update_cursor)
             .add_systems(Update, crate::systems::handle_layer_item_interactions)
             .add_systems(Update, crate::systems::handle_grid_toggle)
@@ -285,12 +289,13 @@ impl Plugin for OxidizedPlugin {
                .add_systems(Update, crate::systems::handle_new_layer_from_selection)
                .add_systems(Update, crate::systems::render_selection_overlay)
                .init_resource::<LayerStack>()
-              .insert_resource(ui_components::SelectedLayer::default())
+              .init_resource::<ui_components::SelectedLayer>()
               .insert_resource(ui_components::ImageUndoStack::new())
               .insert_resource(ui_components::ColorHistory::default())
               .insert_resource(ui_components::GridAndGuides::default())
               .insert_resource(ui_components::ColorPickerState::default())
               .init_resource::<crate::systems::PaintingState>()
+              .init_resource::<crate::systems::PathPaintingState>()
               .init_resource::<crate::rendering::SpriteBatchRenderer>()
               .init_resource::<crate::systems::CanvasTransformResource>()
               .init_resource::<crate::components::UiInteractionBlocker>()
@@ -299,6 +304,7 @@ impl Plugin for OxidizedPlugin {
               // UI blocker must run before painting to set the flag
               .add_systems(Update, crate::systems::update_ui_interaction_blocker.before(crate::systems::painting_system::painting_system))
               .add_systems(Update, crate::systems::painting_system::painting_system)
+              .add_systems(Update, crate::systems::painting_system::path_painting_system)
               .add_systems(Update, crate::rendering::mark_dirty_layers)
               .add_systems(Update, crate::rendering::render_image_layers);
     }
@@ -335,9 +341,11 @@ fn handle_file_selector_hotkey(
 fn handle_file_selected(
     mut events: MessageReader<file_selector::FileSelectedEvent>,
     mut commands: Commands,
-    _images: ResMut<Assets<Image>>,
+    mut images: ResMut<Assets<Image>>,
     _layer_query: Query<Entity, With<components::ImageLayerECS>>,
     mut layer_stack: ResMut<LayerStack>,
+    mut canvas_size: ResMut<CanvasSize>,
+    mut canvas_query: Query<(&mut Canvas, &mut Sprite)>,
 ) {
     for event in events.read() {
         println!("Loading file: {:?}", event.path);
@@ -348,6 +356,31 @@ fn handle_file_selected(
                 let rgba = img.to_rgba8();
                 let (width, height) = rgba.dimensions();
                 println!("Loaded image: {}x{}", width, height);
+
+                // Update canvas size to match the loaded image
+                canvas_size.width = width;
+                canvas_size.height = height;
+
+                // Update the canvas sprite texture to match new dimensions
+                if let Ok((mut canvas, mut sprite)) = canvas_query.single_mut() {
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    // Create new texture at the image's dimensions
+                    let new_texture = Image::new(
+                        bevy::render::render_resource::Extent3d {
+                            width,
+                            height,
+                            depth_or_array_layers: 1,
+                        },
+                        bevy::render::render_resource::TextureDimension::D2,
+                        vec![255u8; (width * height * 4) as usize],
+                        bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+                        bevy::asset::RenderAssetUsages::all(),
+                    );
+                    sprite.image = images.add(new_texture);
+                    println!("Resized canvas to {}x{}", width, height);
+                }
 
                 // Create ImageBuffer from the loaded image
                 let mut buffer = components::ImageBuffer::new(width, height);

@@ -16,12 +16,14 @@ fn spawn_tool_button(parent: &mut ChildSpawnerCommands, label: &str, tool_type: 
         Node {
             width: Val::Px(80.0),
             height: Val::Px(40.0),
-            margin: UiRect::all(Val::Px(5.0)),
+            margin: UiRect::all(Val::Px(1.0)),
+            border: UiRect::all(Val::Px(1.0)),
             justify_content: JustifyContent::Center,
             align_items: AlignItems::Center,
             ..default()
         },
         BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+        BorderColor::all(Color::srgb(0.5, 0.5, 0.5)),
         ToolButton { tool_type },
     ))
     .with_children(|btn| {
@@ -156,9 +158,13 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                      })
                      .insert(BackgroundColor(Color::srgb(0.4, 0.4, 0.4)))
                     .with_children(|parent| {
-                        // Tool buttons
+                        // Collision-based tools
                         spawn_tool_button(parent, "Brush", ToolType::Brush);
                         spawn_tool_button(parent, "Eraser", ToolType::Eraser);
+                        // Path-based tools (non-collision)
+                        spawn_tool_button(parent, "Path", ToolType::PathBrush);
+                        spawn_tool_button(parent, "PathEr", ToolType::PathEraser);
+                        // Other tools
                         spawn_tool_button(parent, "Move", ToolType::Move);
                         spawn_tool_button(parent, "Zoom", ToolType::Zoom);
                         spawn_tool_button(parent, "Pick", ToolType::ColorPicker);
@@ -204,10 +210,14 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                                  Node {
                                      width: Val::Px(60.0),
                                      height: Val::Px(25.0),
-                                     margin: UiRect::left(Val::Px(5.0)),
+                                     margin: UiRect::left(Val::Px(1.0)),
+                                     border: UiRect::all(Val::Px(1.0)),
+                                     justify_content: JustifyContent::Center,
+                                     align_items: AlignItems::Center,
                                      ..default()
                                  },
-                                 BackgroundColor(Color::srgb(0.5, 0.3, 0.5)),
+                                 BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+                                 BorderColor::all(Color::srgb(0.5, 0.5, 0.5)),
                              ))
                              .with_children(|parent| {
                                  parent.spawn((
@@ -227,10 +237,14 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                                   Node {
                                       width: Val::Px(60.0),
                                       height: Val::Px(25.0),
-                                      margin: UiRect::left(Val::Px(5.0)),
+                                      margin: UiRect::left(Val::Px(1.0)),
+                                      border: UiRect::all(Val::Px(1.0)),
+                                      justify_content: JustifyContent::Center,
+                                      align_items: AlignItems::Center,
                                       ..default()
                                   },
-                                  BackgroundColor(Color::srgb(0.3, 0.3, 0.5)),
+                                  BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+                                  BorderColor::all(Color::srgb(0.5, 0.5, 0.5)),
                               ))
                               .with_children(|parent| {
                                   parent.spawn((
@@ -250,9 +264,14 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                                 Node {
                                     width: Val::Px(60.0),
                                     height: Val::Px(25.0),
+                                    margin: UiRect::left(Val::Px(1.0)),
+                                    border: UiRect::all(Val::Px(1.0)),
+                                    justify_content: JustifyContent::Center,
+                                    align_items: AlignItems::Center,
                                     ..default()
                                 },
-                                BackgroundColor(Color::srgb(0.3, 0.5, 0.3)),
+                                BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+                                BorderColor::all(Color::srgb(0.5, 0.5, 0.5)),
                             ))
                             .with_children(|parent| {
                                 parent.spawn((
@@ -370,74 +389,6 @@ fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
                                             ..default()
                                         },
                                         Pickable::IGNORE,
-                                    ));
-                                });
-                            });
-
-                            // Hardness slider
-                            parent.spawn(Node {
-                                width: Val::Percent(100.0),
-                                height: Val::Auto,
-                                margin: UiRect::bottom(Val::Px(5.0)),
-                                flex_direction: FlexDirection::Row,
-                                align_items: AlignItems::Center,
-                                ..default()
-                            })
-                            .with_children(|parent| {
-                                parent.spawn((
-                                    Text::new("Hard"),
-                                    TextFont {
-                                        font_size: 12.0,
-                                        ..default()
-                                    },
-                                    TextColor(Color::WHITE),
-                                    Node {
-                                        width: Val::Px(40.0),
-                                        ..default()
-                                    }
-                                ));
-
-                                // Slider container with fill bar
-                                parent.spawn((
-                                    Button,
-                                    Interaction::default(),
-                                    RelativeCursorPosition::default(),
-                                    oxidized::components::BrushHardnessSlider,
-                                    Node {
-                                        flex_grow: 1.0,
-                                        height: Val::Px(20.0),
-                                        justify_content: JustifyContent::Start,
-                                        align_items: AlignItems::Center,
-                                        overflow: Overflow::clip(),
-                                        ..default()
-                                    },
-                                    BackgroundColor(Color::srgb(0.2, 0.2, 0.2)),
-                                ))
-                                .with_children(|slider| {
-                                    // Fill bar (white progress indicator)
-                                    slider.spawn((
-                                        oxidized::components::BrushHardnessSliderFill,
-                                        Node {
-                                            width: Val::Percent(80.0), // 0.8 = 80% default
-                                            height: Val::Percent(100.0),
-                                            position_type: PositionType::Absolute,
-                                            left: Val::Px(0.0),
-                                            ..default()
-                                        },
-                                        BackgroundColor(Color::srgba(1.0, 1.0, 1.0, 0.4)),
-                                    ));
-                                    // Value text
-                                    slider.spawn((
-                                        oxidized::components::BrushHardnessSliderText,
-                                        Text::new("80%"),
-                                        TextFont { font_size: 11.0, ..default() },
-                                        TextColor(Color::WHITE),
-                                        Node {
-                                            position_type: PositionType::Absolute,
-                                            left: Val::Px(5.0),
-                                            top: Val::Px(2.0),
-                                            ..default()
-                                        },
                                     ));
                                 });
                             });

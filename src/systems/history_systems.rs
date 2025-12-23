@@ -17,19 +17,18 @@ pub fn handle_undo_button(
     for interaction in interaction_query.iter_mut() {
         if let Interaction::Pressed = *interaction {
             if let Some(snapshot) = undo_stack.undo() {
-                for (entity, mut buffer) in buffer_query.iter_mut() {
-                    if entity == snapshot.layer_entity || (buffer.width == snapshot.width && buffer.height == snapshot.height) {
-                        let current_snapshot = ImageSnapshot {
-                            data: buffer.data.clone(),
-                            width: buffer.width,
-                            height: buffer.height,
-                            layer_entity: entity,
-                        };
-                        undo_stack.push_redo(current_snapshot);
-                        buffer.data = snapshot.data.clone();
-                        println!("Undid brush stroke ({} undo states remaining)", undo_stack.undo_stack.len());
-                        break;
-                    }
+                if let Ok((entity, mut buffer)) = buffer_query.get_mut(snapshot.layer_entity) {
+                    let current_snapshot = ImageSnapshot {
+                        data: buffer.data.clone(),
+                        width: buffer.width,
+                        height: buffer.height,
+                        layer_entity: entity,
+                    };
+                    undo_stack.push_redo(current_snapshot);
+                    buffer.data = snapshot.data.clone();
+                    println!("Undid brush stroke ({} undo states remaining)", undo_stack.undo_stack.len());
+                } else {
+                    println!("Layer no longer exists, skipping undo");
                 }
             } else {
                 println!("Nothing to undo");
@@ -51,19 +50,18 @@ pub fn handle_redo_button(
     for interaction in interaction_query.iter_mut() {
         if let Interaction::Pressed = *interaction {
             if let Some(snapshot) = undo_stack.redo() {
-                for (entity, mut buffer) in buffer_query.iter_mut() {
-                    if entity == snapshot.layer_entity || (buffer.width == snapshot.width && buffer.height == snapshot.height) {
-                        let current_snapshot = ImageSnapshot {
-                            data: buffer.data.clone(),
-                            width: buffer.width,
-                            height: buffer.height,
-                            layer_entity: entity,
-                        };
-                        undo_stack.undo_stack.push(current_snapshot);
-                        buffer.data = snapshot.data.clone();
-                        println!("Redid brush stroke ({} redo states remaining)", undo_stack.redo_stack.len());
-                        break;
-                    }
+                if let Ok((entity, mut buffer)) = buffer_query.get_mut(snapshot.layer_entity) {
+                    let current_snapshot = ImageSnapshot {
+                        data: buffer.data.clone(),
+                        width: buffer.width,
+                        height: buffer.height,
+                        layer_entity: entity,
+                    };
+                    undo_stack.undo_stack.push(current_snapshot);
+                    buffer.data = snapshot.data.clone();
+                    println!("Redid brush stroke ({} redo states remaining)", undo_stack.redo_stack.len());
+                } else {
+                    println!("Layer no longer exists, skipping redo");
                 }
             } else {
                 println!("Nothing to redo");
@@ -82,43 +80,24 @@ pub fn handle_image_undo_redo(
     let shift = keyboard.pressed(KeyCode::ShiftLeft) || keyboard.pressed(KeyCode::ShiftRight);
 
     if ctrl && keyboard.just_pressed(KeyCode::KeyZ) && !shift {
-        // Ctrl+Z: Undo
+        // Ctrl+Z: Undo - only apply to the exact layer entity
         if let Some(snapshot) = undo_stack.undo() {
-            let mut found = false;
-            for (entity, mut buffer) in buffer_query.iter_mut() {
-                if entity == snapshot.layer_entity {
-                    let current_snapshot = ImageSnapshot {
-                        data: buffer.data.clone(),
-                        width: buffer.width,
-                        height: buffer.height,
-                        layer_entity: entity,
-                    };
-                    undo_stack.push_redo(current_snapshot);
+            if let Ok((entity, mut buffer)) = buffer_query.get_mut(snapshot.layer_entity) {
+                let current_snapshot = ImageSnapshot {
+                    data: buffer.data.clone(),
+                    width: buffer.width,
+                    height: buffer.height,
+                    layer_entity: entity,
+                };
+                undo_stack.push_redo(current_snapshot);
 
-                    buffer.data = snapshot.data.clone();
-                    buffer.width = snapshot.width;
-                    buffer.height = snapshot.height;
-                    println!("Undid brush stroke ({} undo states remaining)", undo_stack.undo_stack.len());
-                    found = true;
-                    break;
-                }
-            }
-            if !found {
-                for (entity, mut buffer) in buffer_query.iter_mut() {
-                    if buffer.width == snapshot.width && buffer.height == snapshot.height {
-                        let current_snapshot = ImageSnapshot {
-                            data: buffer.data.clone(),
-                            width: buffer.width,
-                            height: buffer.height,
-                            layer_entity: entity,
-                        };
-                        undo_stack.push_redo(current_snapshot);
-
-                        buffer.data = snapshot.data.clone();
-                        println!("Undid brush stroke (fallback) ({} undo states remaining)", undo_stack.undo_stack.len());
-                        break;
-                    }
-                }
+                buffer.data = snapshot.data.clone();
+                buffer.width = snapshot.width;
+                buffer.height = snapshot.height;
+                println!("Undid brush stroke ({} undo states remaining)", undo_stack.undo_stack.len());
+            } else {
+                // Layer was deleted, skip this undo entry
+                println!("Layer no longer exists, skipping undo");
             }
         } else {
             println!("Nothing to undo");
@@ -126,24 +105,24 @@ pub fn handle_image_undo_redo(
     }
 
     if ctrl && shift && keyboard.just_pressed(KeyCode::KeyZ) {
-        // Ctrl+Shift+Z: Redo
+        // Ctrl+Shift+Z: Redo - only apply to the exact layer entity
         if let Some(snapshot) = undo_stack.redo() {
-            for (entity, mut buffer) in buffer_query.iter_mut() {
-                if entity == snapshot.layer_entity || (buffer.width == snapshot.width && buffer.height == snapshot.height) {
-                    let current_snapshot = ImageSnapshot {
-                        data: buffer.data.clone(),
-                        width: buffer.width,
-                        height: buffer.height,
-                        layer_entity: entity,
-                    };
-                    undo_stack.undo_stack.push(current_snapshot);
+            if let Ok((entity, mut buffer)) = buffer_query.get_mut(snapshot.layer_entity) {
+                let current_snapshot = ImageSnapshot {
+                    data: buffer.data.clone(),
+                    width: buffer.width,
+                    height: buffer.height,
+                    layer_entity: entity,
+                };
+                undo_stack.undo_stack.push(current_snapshot);
 
-                    buffer.data = snapshot.data.clone();
-                    buffer.width = snapshot.width;
-                    buffer.height = snapshot.height;
-                    println!("Redid brush stroke ({} redo states remaining)", undo_stack.redo_stack.len());
-                    break;
-                }
+                buffer.data = snapshot.data.clone();
+                buffer.width = snapshot.width;
+                buffer.height = snapshot.height;
+                println!("Redid brush stroke ({} redo states remaining)", undo_stack.redo_stack.len());
+            } else {
+                // Layer was deleted, skip this redo entry
+                println!("Layer no longer exists, skipping redo");
             }
         } else {
             println!("Nothing to redo");

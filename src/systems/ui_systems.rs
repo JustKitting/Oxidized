@@ -12,7 +12,6 @@ use crate::ui_components;
 #[derive(Resource, Default)]
 pub struct SliderDragState {
     pub dragging_size: bool,
-    pub dragging_hardness: bool,
     pub dragging_opacity: bool,
     pub dragging_sigma: bool,
     pub dragging_blend: bool,
@@ -23,7 +22,7 @@ pub struct SliderDragState {
 pub fn handle_slider_interactions(
     mut interaction_query: Query<
         (&Interaction, &RelativeCursorPosition, &mut BackgroundColor,
-         Option<&components::BrushSizeSlider>, Option<&components::BrushHardnessSlider>,
+         Option<&components::BrushSizeSlider>,
          Option<&components::BrushOpacitySlider>, Option<&components::BrushSigmaSlider>,
          Option<&components::BrushBlendSlider>),
         With<Button>,
@@ -35,15 +34,14 @@ pub fn handle_slider_interactions(
     // Reset drag state when mouse is released
     if !mouse_input.pressed(MouseButton::Left) {
         drag_state.dragging_size = false;
-        drag_state.dragging_hardness = false;
         drag_state.dragging_opacity = false;
         drag_state.dragging_sigma = false;
         drag_state.dragging_blend = false;
     }
 
-    for (interaction, relative_cursor, mut background_color, size_slider, hardness_slider, opacity_slider, sigma_slider, blend_slider) in interaction_query.iter_mut() {
+    for (interaction, relative_cursor, mut background_color, size_slider, opacity_slider, sigma_slider, blend_slider) in interaction_query.iter_mut() {
         // Check if this is a slider component
-        let is_slider = size_slider.is_some() || hardness_slider.is_some() || opacity_slider.is_some()
+        let is_slider = size_slider.is_some() || opacity_slider.is_some()
             || sigma_slider.is_some() || blend_slider.is_some();
         if !is_slider {
             continue;
@@ -53,8 +51,6 @@ pub fn handle_slider_interactions(
         if matches!(*interaction, Interaction::Pressed) {
             if size_slider.is_some() {
                 drag_state.dragging_size = true;
-            } else if hardness_slider.is_some() {
-                drag_state.dragging_hardness = true;
             } else if opacity_slider.is_some() {
                 drag_state.dragging_opacity = true;
             } else if sigma_slider.is_some() {
@@ -67,7 +63,6 @@ pub fn handle_slider_interactions(
         // Check if we should update this slider (either pressed or dragging)
         let should_update = matches!(*interaction, Interaction::Pressed) ||
             (size_slider.is_some() && drag_state.dragging_size && mouse_input.pressed(MouseButton::Left)) ||
-            (hardness_slider.is_some() && drag_state.dragging_hardness && mouse_input.pressed(MouseButton::Left)) ||
             (opacity_slider.is_some() && drag_state.dragging_opacity && mouse_input.pressed(MouseButton::Left)) ||
             (sigma_slider.is_some() && drag_state.dragging_sigma && mouse_input.pressed(MouseButton::Left)) ||
             (blend_slider.is_some() && drag_state.dragging_blend && mouse_input.pressed(MouseButton::Left));
@@ -83,9 +78,6 @@ pub fn handle_slider_interactions(
                     if size_slider.is_some() {
                         // Size range: 1-200
                         brush.size = 1.0 + normalized * 199.0;
-                    } else if hardness_slider.is_some() {
-                        // Hardness range: 0-1
-                        brush.hardness = normalized;
                     } else if opacity_slider.is_some() {
                         // Opacity range: 0-1
                         brush.opacity = normalized;
@@ -553,6 +545,7 @@ pub fn handle_keyboard_shortcuts(
     _current_file: ResMut<crate::file_operations::CurrentFilePath>,
     mut layer_stack: ResMut<crate::LayerStack>,
     mut toast_queue: ResMut<crate::ui_components::ToastQueue>,
+    canvas_size: Res<crate::CanvasSize>,
 ) {
     if let Ok(mut active_tool) = active_tool_query.single_mut() {
         if keyboard_input.just_pressed(KeyCode::KeyB) {
@@ -585,7 +578,7 @@ pub fn handle_keyboard_shortcuts(
                 name: format!("Layer {}", layer_count + 1),
                 ..default()
             },
-            crate::components::ImageBuffer::new(1920, 1080),
+            crate::components::ImageBuffer::new(canvas_size.width, canvas_size.height),
             Transform::default(),
             GlobalTransform::default(),
         )).id();
@@ -623,23 +616,7 @@ pub fn handle_keyboard_shortcuts(
     }
 }
 
-/// System to provide visual feedback for active tools
-pub fn update_tool_feedback(
-    active_tool_query: Query<&components::ActiveTool>,
-    mut button_query: Query<(&components::ToolButton, &mut BackgroundColor)>,
-) {
-    if let Ok(active_tool) = active_tool_query.single() {
-        for (tool_button, mut background_color) in button_query.iter_mut() {
-            if tool_button.tool_type == active_tool.tool_type {
-                *background_color = BackgroundColor(Color::srgb(0.9, 0.7, 0.5)); // Highlight active tool
-            } else {
-                *background_color = BackgroundColor(Color::srgb(0.6, 0.6, 0.6)); // Normal state
-            }
-        }
-    }
-}
-
-/// System to handle layer list item interactions
+/// System to handle layer list item selection
 #[allow(clippy::type_complexity)]
 pub fn handle_layer_item_interactions(
     mut interaction_query: Query<

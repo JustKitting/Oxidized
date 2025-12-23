@@ -5,52 +5,47 @@ use crate::components::{
     Brush, BrushCursor, BrushTip, ColorHistoryButton, ColorHistoryContainer,
     ColorPickerButton, BrushShapeButton, StrokeModeButton, StrokeModeButtonText,
     WetOnWetCheckbox, WetOnWetCheckboxMark, StrokeMode, ToolType, ActiveTool, ToolButton,
-    BrushSizeSliderFill, BrushSizeSliderText, BrushHardnessSliderFill, BrushHardnessSliderText,
+    BrushSizeSliderFill, BrushSizeSliderText,
     BrushOpacitySliderFill, BrushOpacitySliderText, BrushSigmaSliderFill, BrushSigmaSliderText,
     BrushBlendSliderFill, BrushBlendSliderText, BrushShapeTextures, ImageBuffer, ImageLayerECS,
 };
 use crate::ui_components;
 
-/// System to handle tool button interactions
+/// System to handle tool button interactions (press to select tool)
 #[allow(clippy::type_complexity)]
 pub fn handle_tool_buttons(
-    mut interaction_query: Query<
-        (&Interaction, &ToolButton, &mut BackgroundColor),
+    interaction_query: Query<
+        (&Interaction, &ToolButton),
         (Changed<Interaction>, With<Button>),
     >,
     mut active_tool_query: Query<&mut ActiveTool>,
 ) {
-    for (interaction, tool_button, mut background_color) in interaction_query.iter_mut() {
-        match *interaction {
-            Interaction::Pressed => {
-                if let Ok(mut active_tool) = active_tool_query.single_mut() {
-                    active_tool.tool_type = tool_button.tool_type;
-                }
-                *background_color = BackgroundColor(Color::srgb(0.5, 0.5, 0.5));
-            }
-            Interaction::Hovered => {
-                *background_color = BackgroundColor(Color::srgb(0.4, 0.4, 0.4));
-            }
-            Interaction::None => {
-                *background_color = BackgroundColor(Color::srgb(0.3, 0.3, 0.3));
+    for (interaction, tool_button) in interaction_query.iter() {
+        if *interaction == Interaction::Pressed {
+            if let Ok(mut active_tool) = active_tool_query.single_mut() {
+                active_tool.tool_type = tool_button.tool_type;
             }
         }
     }
 }
 
-/// System to update tool button appearance based on active tool
+/// System to update tool button appearance based on active tool and hover state
 pub fn update_tool_button_appearance(
     active_tool_query: Query<&ActiveTool>,
-    mut button_query: Query<(&ToolButton, &mut BackgroundColor)>,
+    mut button_query: Query<(&ToolButton, &Interaction, &mut BackgroundColor)>,
 ) {
-    if let Ok(active_tool) = active_tool_query.single() {
-        for (tool_button, mut background_color) in button_query.iter_mut() {
-            if tool_button.tool_type == active_tool.tool_type {
-                *background_color = BackgroundColor(Color::srgb(0.6, 0.6, 0.6));
-            } else {
-                *background_color = BackgroundColor(Color::srgb(0.3, 0.3, 0.3));
-            }
-        }
+    let Ok(active_tool) = active_tool_query.single() else { return };
+
+    for (tool_button, interaction, mut background_color) in button_query.iter_mut() {
+        let is_active = tool_button.tool_type == active_tool.tool_type;
+
+        *background_color = match (*interaction, is_active) {
+            (Interaction::Pressed, _) => BackgroundColor(Color::srgb(0.08, 0.08, 0.08)),
+            (Interaction::Hovered, true) => BackgroundColor(Color::srgb(0.1, 0.1, 0.1)),
+            (Interaction::Hovered, false) => BackgroundColor(Color::srgb(0.22, 0.22, 0.22)),
+            (Interaction::None, true) => BackgroundColor(Color::srgb(0.12, 0.12, 0.12)),
+            (Interaction::None, false) => BackgroundColor(Color::srgb(0.3, 0.3, 0.3)),
+        };
     }
 }
 
@@ -74,11 +69,6 @@ pub fn update_brush_settings_ui(
 /// System to handle brush size slider - interactions handled by ui_systems
 pub fn handle_brush_size_slider() {
     // Brush size slider interactions are handled by handle_slider_interactions in ui_systems
-}
-
-/// System to handle brush hardness slider - interactions handled by ui_systems
-pub fn handle_brush_hardness_slider() {
-    // Brush hardness slider interactions are handled by handle_slider_interactions in ui_systems
 }
 
 /// System to handle brush opacity slider - interactions handled by ui_systems
@@ -273,8 +263,8 @@ pub fn update_brush_cursor(
     let brush = brush_query.iter().next().cloned().unwrap_or_default();
     let current_tool = active_tool_query.iter().next().map(|t| t.tool_type).unwrap_or(ToolType::Brush);
 
-    // Only show cursor for brush/eraser tools
-    let is_paint_tool = matches!(current_tool, ToolType::Brush | ToolType::Eraser);
+    // Only show cursor for brush/eraser tools (both collision-based and path-based)
+    let is_paint_tool = matches!(current_tool, ToolType::Brush | ToolType::Eraser | ToolType::PathBrush | ToolType::PathEraser);
 
     if !is_paint_tool {
         *visibility = Visibility::Hidden;
@@ -327,8 +317,11 @@ pub fn update_brush_cursor(
     }
 
     // Set color based on tool type
-    if current_tool == ToolType::Eraser {
+    if matches!(current_tool, ToolType::Eraser | ToolType::PathEraser) {
         sprite.color = Color::srgba(1.0, 0.5, 0.5, 0.5);
+    } else if matches!(current_tool, ToolType::PathBrush) {
+        // Path brush gets a slightly different color to distinguish it
+        sprite.color = Color::srgba(0.3, 0.8, 0.4, 0.5);
     } else {
         sprite.color = Color::srgba(0.3, 0.6, 1.0, 0.5);
     }
@@ -340,16 +333,14 @@ pub fn update_brush_cursor(
 #[allow(clippy::type_complexity)]
 pub fn update_brush_slider_ui(
     brush_query: Query<&Brush>,
-    mut size_fill_query: Query<&mut Node, (With<BrushSizeSliderFill>, Without<BrushHardnessSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushSigmaSliderFill>, Without<BrushBlendSliderFill>)>,
-    mut size_text_query: Query<&mut Text, (With<BrushSizeSliderText>, Without<BrushHardnessSliderText>, Without<BrushOpacitySliderText>, Without<BrushSigmaSliderText>, Without<BrushBlendSliderText>)>,
-    mut hardness_fill_query: Query<&mut Node, (With<BrushHardnessSliderFill>, Without<BrushSizeSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushSigmaSliderFill>, Without<BrushBlendSliderFill>)>,
-    mut hardness_text_query: Query<&mut Text, (With<BrushHardnessSliderText>, Without<BrushSizeSliderText>, Without<BrushOpacitySliderText>, Without<BrushSigmaSliderText>, Without<BrushBlendSliderText>)>,
-    mut opacity_fill_query: Query<&mut Node, (With<BrushOpacitySliderFill>, Without<BrushSizeSliderFill>, Without<BrushHardnessSliderFill>, Without<BrushSigmaSliderFill>, Without<BrushBlendSliderFill>)>,
-    mut opacity_text_query: Query<&mut Text, (With<BrushOpacitySliderText>, Without<BrushSizeSliderText>, Without<BrushHardnessSliderText>, Without<BrushSigmaSliderText>, Without<BrushBlendSliderText>)>,
-    mut sigma_fill_query: Query<&mut Node, (With<BrushSigmaSliderFill>, Without<BrushSizeSliderFill>, Without<BrushHardnessSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushBlendSliderFill>)>,
-    mut sigma_text_query: Query<&mut Text, (With<BrushSigmaSliderText>, Without<BrushSizeSliderText>, Without<BrushHardnessSliderText>, Without<BrushOpacitySliderText>, Without<BrushBlendSliderText>)>,
-    mut blend_fill_query: Query<&mut Node, (With<BrushBlendSliderFill>, Without<BrushSizeSliderFill>, Without<BrushHardnessSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushSigmaSliderFill>)>,
-    mut blend_text_query: Query<&mut Text, (With<BrushBlendSliderText>, Without<BrushSizeSliderText>, Without<BrushHardnessSliderText>, Without<BrushOpacitySliderText>, Without<BrushSigmaSliderText>)>,
+    mut size_fill_query: Query<&mut Node, (With<BrushSizeSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushSigmaSliderFill>, Without<BrushBlendSliderFill>)>,
+    mut size_text_query: Query<&mut Text, (With<BrushSizeSliderText>, Without<BrushOpacitySliderText>, Without<BrushSigmaSliderText>, Without<BrushBlendSliderText>)>,
+    mut opacity_fill_query: Query<&mut Node, (With<BrushOpacitySliderFill>, Without<BrushSizeSliderFill>, Without<BrushSigmaSliderFill>, Without<BrushBlendSliderFill>)>,
+    mut opacity_text_query: Query<&mut Text, (With<BrushOpacitySliderText>, Without<BrushSizeSliderText>, Without<BrushSigmaSliderText>, Without<BrushBlendSliderText>)>,
+    mut sigma_fill_query: Query<&mut Node, (With<BrushSigmaSliderFill>, Without<BrushSizeSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushBlendSliderFill>)>,
+    mut sigma_text_query: Query<&mut Text, (With<BrushSigmaSliderText>, Without<BrushSizeSliderText>, Without<BrushOpacitySliderText>, Without<BrushBlendSliderText>)>,
+    mut blend_fill_query: Query<&mut Node, (With<BrushBlendSliderFill>, Without<BrushSizeSliderFill>, Without<BrushOpacitySliderFill>, Without<BrushSigmaSliderFill>)>,
+    mut blend_text_query: Query<&mut Text, (With<BrushBlendSliderText>, Without<BrushSizeSliderText>, Without<BrushOpacitySliderText>, Without<BrushSigmaSliderText>)>,
 ) {
     let Ok(brush) = brush_query.single() else { return };
 
@@ -360,15 +351,6 @@ pub fn update_brush_slider_ui(
     }
     if let Ok(mut text) = size_text_query.single_mut() {
         text.0 = format!("{:.0}", brush.size);
-    }
-
-    // Update hardness slider (range: 0-1)
-    let hardness_percent = brush.hardness * 100.0;
-    if let Ok(mut node) = hardness_fill_query.single_mut() {
-        node.width = Val::Percent(hardness_percent);
-    }
-    if let Ok(mut text) = hardness_text_query.single_mut() {
-        text.0 = format!("{:.0}%", hardness_percent);
     }
 
     // Update opacity slider (range: 0-1)

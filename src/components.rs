@@ -163,11 +163,22 @@ pub struct ImageBuffer {
 }
 
 impl ImageBuffer {
+    /// Create a new white image buffer (for initial canvas layer)
     pub fn new(width: u32, height: u32) -> Self {
         let channels = 4;
         let pixel_count = (width as usize) * (height as usize);
         let data = Vector::from_iter(
             (0..pixel_count).flat_map(|_| [255u8, 255, 255, 255])
+        );
+        ImageBuffer { width, height, channels, data }
+    }
+
+    /// Create a new transparent image buffer (for additional layers)
+    pub fn new_transparent(width: u32, height: u32) -> Self {
+        let channels = 4;
+        let pixel_count = (width as usize) * (height as usize);
+        let data = Vector::from_iter(
+            (0..pixel_count).flat_map(|_| [0u8, 0, 0, 0])
         );
         ImageBuffer { width, height, channels, data }
     }
@@ -269,8 +280,14 @@ impl Selection {
 /// Core tools for the drawing app
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ToolType {
+    /// Collision-based brush using sprite intersection
     Brush,
+    /// Collision-based eraser using sprite intersection
     Eraser,
+    /// Path-based brush using screen-to-canvas coordinate conversion
+    PathBrush,
+    /// Path-based eraser using screen-to-canvas coordinate conversion
+    PathEraser,
     Move,
     Zoom,
     Rotate,
@@ -638,6 +655,22 @@ impl Default for Canvas {
 
 #[derive(Component)]
 pub struct CanvasBackground;
+
+/// Global canvas size resource - all canvas/layer creation should source from this
+#[derive(Resource, Clone, Copy)]
+pub struct CanvasSize {
+    pub width: u32,
+    pub height: u32,
+}
+
+impl Default for CanvasSize {
+    fn default() -> Self {
+        Self {
+            width: 800,
+            height: 800,
+        }
+    }
+}
 
 #[derive(Resource, Default)]
 pub struct ImageState {

@@ -49,6 +49,7 @@ pub enum MenuActionType {
     Undo,
     Redo,
     NewLayerFromSelection,
+    ResizeCanvas,
     // View menu
     ZoomIn,
     ZoomOut,
@@ -214,6 +215,8 @@ pub fn spawn_menu_bar_ui(parent: &mut ChildSpawnerCommands) {
                 ("Redo", MenuActionType::Redo, Some("Ctrl+Shift+Z")),
                 ("---", MenuActionType::NewLayerFromSelection, None),
                 ("New Layer from Selection", MenuActionType::NewLayerFromSelection, Some("Ctrl+J")),
+                ("---", MenuActionType::ResizeCanvas, None),
+                ("Resize Canvas...", MenuActionType::ResizeCanvas, None),
             ]);
 
             // View menu
@@ -616,6 +619,8 @@ pub fn spawn_menu_bar(commands: &mut Commands) -> Entity {
                 ("Redo", MenuActionType::Redo, Some("Ctrl+Shift+Z")),
                 ("---", MenuActionType::NewLayerFromSelection, None),
                 ("New Layer from Selection", MenuActionType::NewLayerFromSelection, Some("Ctrl+J")),
+                ("---", MenuActionType::ResizeCanvas, None),
+                ("Resize Canvas...", MenuActionType::ResizeCanvas, None),
             ]);
 
             // View menu
@@ -675,8 +680,8 @@ fn spawn_menu_item(
                     top: Val::Px(25.0),
                     left: Val::Px(0.0),
                     flex_direction: FlexDirection::Column,
-                    min_width: Val::Px(200.0),
-                    padding: UiRect::all(Val::Px(2.0)),
+                    width: Val::Px(200.0),
+                    align_items: AlignItems::Stretch,
                     ..default()
                 },
                 BackgroundColor(Color::srgb(0.22, 0.22, 0.22)),

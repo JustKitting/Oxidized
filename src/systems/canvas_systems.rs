@@ -9,7 +9,7 @@ use crate::{Canvas, LayerStack, menu, file_selector, ui_components};
 
 const ZOOM_FACTOR: f32 = 1.2;
 const ZOOM_MIN: f32 = 0.1;
-const ZOOM_MAX: f32 = 10.0;
+const ZOOM_MAX: f32 = 1000.0;
 
 fn zoom_in(canvas: &mut Canvas) {
     canvas.zoom = (canvas.zoom * ZOOM_FACTOR).min(ZOOM_MAX);
@@ -100,6 +100,10 @@ pub fn handle_menu_actions(
             MenuActionType::About => println!("About Oxidized"),
             MenuActionType::NewLayerFromSelection => {
                 println!("New Layer from Selection triggered via menu");
+            }
+            MenuActionType::ResizeCanvas => {
+                // TODO: Open resize canvas dialog
+                println!("Resize Canvas requested - dialog coming soon");
             }
         }
     }
@@ -388,6 +392,8 @@ pub struct CanvasTransformResource {
     pub inverse_transform: Mat4,
     pub world_transform: Mat4,
     pub valid: bool,
+    /// Current canvas zoom level (1.0 = 100%)
+    pub zoom: f32,
 }
 
 impl Default for CanvasTransformResource {
@@ -398,6 +404,7 @@ impl Default for CanvasTransformResource {
             inverse_transform: Mat4::IDENTITY,
             world_transform: Mat4::IDENTITY,
             valid: false,
+            zoom: 1.0,
         }
     }
 }
@@ -457,6 +464,7 @@ pub fn update_canvas_transform_resource(
         transform_res.canvas_height = canvas.height as f32;
         transform_res.world_transform = world_matrix;
         transform_res.inverse_transform = inverse_matrix;
+        transform_res.zoom = canvas.zoom;
         transform_res.valid = true;
     } else {
         transform_res.valid = false;
